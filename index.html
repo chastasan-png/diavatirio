@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Διαβατήριο Ρόδου – Σταθμός 1</title>
+<meta name="claude:search" content="Πρωτότυπη σελίδα ενός σταθμού για ένα παιχνίδι διαβατήριο στη Ρόδο. Ο παίκτης γράφει τον κωδικό της κάρτας, διαβάζει μια ιστορία, λύνει ένα αίνιγμα και παίρνει σφραγίδα. Μοιάζει με κυνήγι θησαυρού στο κινητό.">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f8;--card:#fff;--ink:#12303d;--mute:#526b76;--sea:#0b6e8f;--on:#fff;--sun:#b9481f;--line:#d5e0e4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b22;--card:#152832;--ink:#e8f1f4;--mute:#9db5bf;--sea:#5cc3e0;--on:#08222c;--sun:#ff9a6c;--line:#2a434f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1b22;--card:#152832;--ink:#e8f1f4;--mute:#9db5bf;--sea:#5cc3e0;--on:#08222c;--sun:#ff9a6c;--line:#2a434f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Commissioner,system-ui,sans-serif}
+main{max-width:30rem;margin:0 auto;padding:1.25rem 1rem 2rem}
+h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 1rem}h2{font-size:1.15rem;margin:0 0 .6rem}
+small,.mute{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin-bottom:1rem}
+button,input{font:inherit;min-height:48px;border-radius:10px;width:100%}
+input{padding:0 .8rem;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase;margin:.5rem 0}
+button{border:2px solid var(--sea);background:var(--sea);color:var(--on);font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--sea);margin-top:.5rem;text-align:left;padding:.5rem .8rem}
+button.alt.ok{background:var(--sea);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:.5rem;margin-bottom:.8rem}
+.tabs button{background:transparent;color:var(--sea)}.tabs button[aria-pressed=true]{background:var(--sea);color:var(--on)}
+.stamps{display:flex;justify-content:space-between;gap:.4rem;margin:.6rem 0}
+.stamps span{flex:1;aspect-ratio:1;max-width:4rem;border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--mute)}
+.stamps span.on{border:3px solid var(--sun);color:var(--sun);transform:rotate(-10deg)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<small>Διαβατήριο Ρόδου · Σταθμός 1</small>
+<h1 id="title"></h1>
+
+<section id="login">
+<h2>Ο κωδικός της κάρτας σου</h2>
+<label for="code" class="mute">Τον βρίσκεις πάνω στην κάρτα, π.χ. RD-0001. Δεν ζητάμε όνομα.</label>
+<input id="code" autocomplete="off" maxlength="7" placeholder="RD-0001">
+<button id="start">Ξεκίνα</button>
+<p id="codeMsg" role="alert"></p>
+</section>
+
+<div id="game" hidden>
+<section>
+<div class="tabs"><button id="kid" aria-pressed="true">Για παιδιά</button><button id="adult" aria-pressed="false">Για μεγάλους</button></div>
+<p id="story"></p>
+<small>Δοκιμαστικό κείμενο, φανταστικό μέρος.</small>
+</section>
+<section>
+<h2>Το αίνιγμα</h2>
+<p id="q"></p>
+<div id="answers"></div>
+<p id="feedback" role="status"></p>
+<button id="stamp" disabled>Πάρε σφραγίδα</button>
+</section>
+<section>
+<h2>Οι σφραγίδες σου</h2>
+<div class="stamps" id="stamps"></div>
+<p id="progress" role="status"></p>
+<small>Κάρτα <span id="who"></span></small>
+<button class="alt" id="change">Άλλη κάρτα</button>
+</section>
+</div>
+</main>
+<script>
+// Αλλάξτε μόνο αυτό το κομμάτι όταν έρθει η ιστορία από την ομάδα Ιστορίες.
+const STATION = {
+  id: 1,
+  title: "Ο φούρνος με το γαλάζιο παράθυρο",
+  kid: "Σε ένα μικρό χωριό, η κυρα-Μαρία ανοίγει τον φούρνο της πριν βγει ο ήλιος. Δίπλα στο γαλάζιο παράθυρο κοιμάται ο γάτος της, ο Κανέλας.",
+  adult: "Σε ένα μικρό χωριό, η κυρα-Μαρία ανοίγει τον φούρνο της πριν ξημερώσει, όπως έκανε και η γιαγιά της. Οι γείτονες φέρνουν ακόμη τα ταψιά τους τις γιορτές. Δίπλα στο γαλάζιο παράθυρο κοιμάται ο γάτος της, ο Κανέλας.",
+  question: "Πώς λένε τον γάτο του φούρνου;",
+  options: ["Πιπέρης", "Κανέλας", "Σουσάμης"],
+  correct: 1
+};
+const $ = id => document.getElementById(id);
+let code = "", stamps = [], memory = {};
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) ?? memory[k]; } catch { return memory[k]; } };
+const save = (k, v) => { memory[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+function draw() {
+  const done = stamps.includes(STATION.id);
+  $("stamps").innerHTML = [0,1,2,3,4].map(i => `<span class="${i < stamps.length ? "on" : ""}">${i < stamps.length ? "✓" : i + 1}</span>`).join("");
+  $("progress").textContent = stamps.length >= 5 ? "Μάζεψες 5 σφραγίδες! Δείξε την οθόνη σε συνεργάτη για το δώρο σου." : `Έχεις ${stamps.length} από 5.`;
+  $("stamp").textContent = done ? "Η σφραγίδα μπήκε ✓" : "Πάρε σφραγίδα";
+  if (done) $("stamp").disabled = true;
+}
+function options() {
+  $("answers").innerHTML = ""; $("feedback").textContent = ""; $("stamp").disabled = true;
+  STATION.options.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "alt"; b.textContent = text;
+    b.onclick = () => {
+      const ok = i === STATION.correct;
+      [...$("answers").children].forEach(c => c.classList.remove("ok"));
+      if (ok) b.classList.add("ok");
+      $("feedback").textContent = ok ? "Σωστά!" : "Όχι ακόμα. Διάβασε ξανά την ιστορία.";
+      $("stamp").disabled = !ok || stamps.includes(STATION.id);
+    };
+    $("answers").append(b);
+  });
+}
+function open(c) {
+  code = c; stamps = load("rd:" + c) || []; save("rd:last", c);
+  $("who").textContent = c; $("login").hidden = true; $("game").hidden = false;
+  options(); draw();
+}
+function level(l) {
+  $("story").textContent = STATION[l];
+  ["kid","adult"].forEach(x => $(x).setAttribute("aria-pressed", x === l));
+}
+$("title").textContent = STATION.title; $("q").textContent = STATION.question; level("kid");
+$("kid").onclick = () => level("kid"); $("adult").onclick = () => level("adult");
+$("start").onclick = () => {
+  const c = $("code").value.trim().toUpperCase();
+  if (/^RD-\d{4}$/.test(c)) open(c);
+  else $("codeMsg").textContent = "Γράψε τον κωδικό έτσι: RD-0001 (με λατινικά γράμματα).";
+};
+$("code").onkeydown = e => { if (e.key === "Enter") $("start").click(); };
+$("stamp").onclick = () => { if (!stamps.includes(STATION.id)) { stamps.push(STATION.id); save("rd:" + code, stamps); draw(); } };
+$("change").onclick = () => { save("rd:last", ""); $("code").value = ""; $("codeMsg").textContent = ""; $("game").hidden = true; $("login").hidden = false; };
+const last = load("rd:last"); if (last) open(last);
+</script>
+</body>
+</html>
